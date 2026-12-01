@@ -8,7 +8,7 @@ Live site: https://zsf-nju.github.io/safetywork/
 
 Use **EN / 简中** in the top bar to switch between English and Simplified Chinese. The selection persists in the current browser. Interface strings and dates are localized; project names, reading reflections, pseudocode, and experiment cells retain their original content. Existing workspace databases and backup formats remain compatible.
 
-Home opens the last project and milestone visited in this browser. The studio shows the current project, deadlines, stage progress and recent work. Use the pause button on the animated notebook or studio cover to pause both. The reduced-motion system preference selects a still cover automatically.
+Home opens the last project and milestone visited in this browser. Home and the design studio share a terrain map built from milestones and checklist items in unarchived projects. Each task adds a layer, and each group of twelve forms a peak. After 24 peaks, new tasks add height to the existing peaks. Gold shows completed work. The pause button and the reduced-motion preference stop the pulsing survey marker. Task changes still update the map.
 
 The monthly calendar uses 4–6 week rows and shows the selected month's deadlines beside the grid. Choose the month heading to jump to another month. On a phone, switch between the grid and list or tap a crowded day to see every deadline.
 
@@ -18,7 +18,7 @@ Run the additional language and layout acceptance suite with `python tests/test_
 
 ## Research workflow
 
-- **Home**: purpose, workflow overview, and entry into the design studio. No trending feed or animated research graph.
+- **Home** displays the task map and opens the studio, calendar and paper library. The three links show active projects, upcoming deadlines and collected papers.
 - **Design studio**: create projects with goals, direction, start date, expected deadline, and a customizable roadmap. The default six stages get an initial distribution of dates within the project period. Each milestone can be renamed, rescheduled, and given specific deliverables and time arrangements. Statuses: planned, in progress, blocked, done.
 - **Literature review**: PDF upload (30 MB per file), title/authors/year, reading status, reflections, findings/questions. Preview, open, download, edit, or remove a paper.
 - **Idea planning**: drag cards on a dotted board; edit the kind, title, details, or precise position; connect cards with directed edges. Remove cards/connections and export the board as SVG.
@@ -68,12 +68,14 @@ Typography uses locally hosted Fraunces and DM Sans, with a small Noto Serif SC 
 
 ## Verification
 
-Requires Python Playwright and a local Microsoft Edge installation:
+The browser tests use Python Playwright and a local Microsoft Edge installation. The terrain comparison also uses Pillow.
 
 ```powershell
 python tests/test_workspace.py
 python tests/test_locale_layout.py
 python tests/test_typography.py
+python tests/test_research_flow.py
+python tests/test_terrain.py
 ```
 
 The test starts a temporary HTTP server in-process, uses an isolated browser context, exercises every research tool, checks reload persistence and full PDF backup restoration, and verifies mobile layout. Screenshots/downloads are generated under ignored `artifacts/` (test data is never published).

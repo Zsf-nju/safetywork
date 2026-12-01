@@ -155,9 +155,12 @@ export function createPaperLibrary({ getState, esc, btn }) {
     const summary = readingStates.map((status, index) =>
       `<span class="library-tally" data-reading="${index}"><b>${counts[index]}</b> ${t(status)}</span>`
     ).join('');
+    const shelf = counts.map((count, index) => count
+      ? `<i data-reading="${index}" style="flex-grow:${count}"></i>`
+      : '').join('');
     const header = `<div class="library-masthead">
-      <div><h1>${t('Paper library')}</h1>${papers.length ? `<div class="library-tallies">${summary}</div>` : ''}</div>
-      ${papers.length ? action : ''}
+      <h1>${t('Paper library')}</h1>
+      ${papers.length ? `<div class="library-distribution"><div class="shelf-ratio" aria-hidden="true">${shelf}</div><div class="library-tallies">${summary}</div></div>${action}` : ''}
     </div>`;
     if (!direct && location.hash.startsWith('#library/')) {
       return `<section id="paper-library">${header}<div class="library-blank">
@@ -166,12 +169,12 @@ export function createPaperLibrary({ getState, esc, btn }) {
         <a class="btn" href="#library">${say('Back to library', '返回论文库')}</a>
       </div></section>`;
     }
-    if (!papers.length) return `<section id="paper-library">${header}
+    if (!papers.length) return `<section id="paper-library">
       <div class="library-blank library-first">${manuscript}
-        <div class="library-welcome"><h2>${t('No papers yet')}</h2><p>${projects.length ?
+        <div class="library-welcome"><h1>${t('Paper library')}</h1><h2>${t('No papers yet')}</h2><p>${projects.length ?
           say('Add a PDF to keep the paper and your reading notes together.', '添加 PDF，在同一处整理论文和阅读笔记。') :
           say('Create a project to start collecting papers and reading notes.', '先创建项目，再收录论文和阅读笔记。')}</p>
-          ${action}</div></div></section>`;
+          ${action}${projects.length ? '' : btn('import-backup', '↑ Restore backup', '', 'library-restore')}</div></div></section>`;
 
     const projectOptions = [['all', t('All projects')], ...projects.map(project => [project.id, project.title])];
     const stateOptions = [['all', t('All reading states')], ...readingStates.map(status => [status, t(status)])];

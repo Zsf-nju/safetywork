@@ -1,0 +1,151 @@
+/* Tie a collection's cover, index and reading surface to its home tile. */
+#paper-library {
+  --library-ink: #38234e;
+  --library-accent: #633f8b;
+  --library-quiet: #64566f;
+  --library-border: #dcd4e1;
+  --library-wash: #f2edf6;
+}
+.library-masthead, .library-first {
+  color:#fff9ed;
+  background:
+    radial-gradient(ellipse at 97% -80%, #b886c0aa, transparent 58%),
+    repeating-linear-gradient(112deg, transparent 0 9px,#ffffff05 9px 10px),
+    #4c3166;
+  border:0; border-radius:14px;
+}
+.library-masthead {
+  display:grid; grid-template-columns: minmax(140px,1fr) minmax(165px,310px) auto;
+  gap:clamp(20px,3.8vw,56px); padding:clamp(18px,2.3vw,32px);
+}
+.library-masthead h1, .library-first h1 {color:#fff9ed;}
+.library-distribution {min-width:0;}
+.shelf-ratio,.folio-status-meter {display:flex; overflow:hidden; gap:2px; height:7px; border-radius:4px;}
+.shelf-ratio i,.folio-status-meter i {min-width:2px; flex-basis:0;}
+.library-masthead [data-reading="0"] {--series:#cabde1;}
+.library-masthead [data-reading="1"] {--series:#f8bb78;}
+.library-masthead [data-reading="2"] {--series:#9ee1c5;}
+.shelf-ratio i,.library-masthead .library-tally::before {background:var(--series); border:0;}
+.library-masthead .library-tallies {gap:4px 14px;}
+.library-masthead .library-tally,.library-masthead .library-tally b {color:#fff8ed;}
+#paper-library :is(.library-masthead,.library-welcome,.library-paper-actions) button.primary {
+  background:#ffdb99; color:#372640; border-color:#ffdb99;
+  box-shadow:0 2px 0 #7c5c34,0 6px 16px -10px #1a0b2d;
+}
+#paper-library :is(.library-masthead,.library-welcome,.library-paper-actions) button.primary:hover {background:#ffe6b8;}
+.library-controls {
+  padding:14px clamp(13px,1.6vw,22px); margin:14px 0 10px; gap:12px;
+  background:#ede7f1; border-radius:10px;
+}
+.library-controls :is(input,select) {border-color:#d7cade; color:var(--library-ink);}
+.library-results-head,.library-glass,.library-notes .reading h3,.library-back {color:#5c3b72;}
+.library-glass {border-color:#674382;}.library-glass::after {background:#674382;}
+.library-list {border-color:#74568c;}
+.library-list .library-entry {min-height:66px; padding-block:12px;}
+.library-list .library-entry:hover {background:#eee9f1;}
+.library-list .library-entry.selected {background:#e5dcef; border-left-color:#754991;}
+.library-list .library-entry h3,.library-reader-notes summary {color:var(--library-ink,#432b56);}
+.library-split {gap:clamp(16px,2vw,30px);}
+.library-detail-head {
+  background:
+    radial-gradient(ellipse at 110% 10%, #a47bad66, transparent 65%),
+    repeating-linear-gradient(100deg, transparent 0 4px,#ffffff05 5px 6px),
+    #573973;
+}
+.library-section-label,.library-detail-head p {color:#f1e3f7;}
+.library-project-link {color:#ffe3a8;}
+#paper-library .library-paper-actions button:not(.primary) {background:#ead9fa; color:#422653;}
+#paper-library .library-paper-actions button:not(.primary):hover {background:#f3e8ff;}
+.library-reader-notes summary {color:#523267;}
+.library-entry:focus-within {outline-color:#704a91;}
+.library-sheet {border-radius:10px;box-shadow:0 3px 0 -1px #d7cedf;}
+.library-blank:not(.library-first) {padding:34px 20px; border-radius:9px; background:#eee8f2;}
+.library-first {
+  margin:0; grid-template-columns:minmax(150px,.7fr) minmax(0,1.3fr);
+  padding:clamp(20px,3vw,44px) clamp(20px,5vw,70px); gap:clamp(10px,3.6vw,60px);
+}
+.library-first h1 {margin:0 0 14px; font-size:clamp(35px,4.6vw,65px);}
+:lang(zh-CN) .library-first h1 {font:600 clamp(32px,3.8vw,52px)/1.3 var(--display-zh);}
+.library-first h2 {color:#efe4f4; font:600 16px/1.5 var(--sans); margin:0 0 4px;}
+.library-first .library-welcome p {color:#e5daea; margin-left:0;}
+.library-welcome .library-restore {margin-inline-start:8px; color:#fff5e4; background:transparent; border-color:#b9a2cb;}
+.library-manuscript .manuscript-underlay {background:#d8c7e6;box-shadow:3px 4px 0 #a891be,8px 14px 18px #24132b50;}
+.library-manuscript .manuscript-title {filter:hue-rotate(134deg);}
+.library-manuscript .manuscript-figure {filter:hue-rotate(120deg);}
+
+/* Match the project cover to the studio, then carry a restrained accent
+   from each milestone's navigation marker into its active tool header. */
+.project-folio {
+  padding:clamp(19px,2.2vw,31px); border:0; border-radius:15px;
+  color:#fff9ea;
+  background:
+    radial-gradient(ellipse at 100% 0,#48826388,transparent 65%),
+    repeating-linear-gradient(116deg,transparent 0 9px,#ffffff04 9px 10px),
+    #194b3b;
+}
+.project-folio h1,.project-folio .project-subject-name {color:#fffaeb;}
+.project-folio .project-intro>p {color:#e5ebdb;}
+.project-folio .project-subject-name::before {background:#f2c678;box-shadow:-2px -2px 0 -1px #c9914f;}
+.project-folio .project-subject .tag {background:#d9e8c5;color:#244932;}
+.project-folio .actions>button:not(.text-btn) {color:#254734;background:#e3ebd4;border-color:transparent;}
+.project-folio .actions>button:not(.text-btn):hover {background:#f0f3e8;}
+.project-folio .actions>.attention {color:#ffccb0;}
+.project-folio .actions>.attention:hover {background:#ffffed1c;}
+.project-folio .project-dates {
+  color:#fff9e9; background:transparent; border-left-color:#72917a;
+  row-gap:10px;
+}
+.project-folio .folio-progress strong,.project-folio .folio-date strong {color:#fffdef;}
+.project-folio .folio-progress>div>span,.project-folio .folio-date .small-label {color:#e0ead6;}
+.folio-dial {background:conic-gradient(from -90deg,#d0ec92 var(--completion),#678c72 0);}
+.folio-dial::before {background:#24543f;}
+.folio-dial b {color:#f2f3db;}
+.folio-distribution {grid-column:1/-1;}
+.folio-status-meter {height:5px;margin-bottom:5px;}
+.folio-distribution [data-state="planned"] {--state-color:#c4d7c6;}
+.folio-distribution [data-state="in progress"] {--state-color:#ffcc78;}
+.folio-distribution [data-state="done"] {--state-color:#a3de83;}
+.folio-distribution [data-state="blocked"] {--state-color:#ff9f82;}
+.folio-status-meter i,.folio-status-labels span::before {background:var(--state-color);}
+.folio-status-labels {display:flex;gap:3px 12px;flex-wrap:wrap;align-items:center;}
+.folio-status-labels span {font:500 12px/1.5 var(--sans);color:#fff9ea;display:inline-flex;align-items:center;gap:4px;}
+.folio-status-labels span::before {content:'';width:6px;height:6px;border-radius:50%;}
+[data-stage-kind] {--stage-ink:#355536;--stage-wash:#e5ebd8;}
+[data-stage-kind="papers"] {--stage-ink:#614279;--stage-wash:#eee4f4;}
+[data-stage-kind="ideas"] {--stage-ink:#355382;--stage-wash:#e2eaf7;}
+[data-stage-kind="bench"] {--stage-ink:#874430;--stage-wash:#f4e4d9;}
+[data-stage-kind="algorithm"] {--stage-ink:#185c56;--stage-wash:#daede4;}
+[data-stage-kind="experiments"] {--stage-ink:#785620;--stage-wash:#f4ebcf;}
+[data-stage-kind="writing"] {--stage-ink:#804767;--stage-wash:#f2e5ec;}
+.project-workspace .stage-link[data-stage-kind] .stage-num {border-color:transparent; background:var(--stage-wash); color:var(--stage-ink);}
+.project-workspace .stage-link.active[data-stage-kind] .stage-num {background:var(--stage-ink); color:white;box-shadow:0 0 0 3px var(--stage-wash);}
+.project-workspace .stage-link.active[data-stage-kind] .row {color:var(--stage-ink);}
+.project-workspace .tool-header[data-stage-kind] {
+  border:0; border-left:4px solid var(--stage-ink); border-radius:3px 12px 12px 3px;
+  padding:clamp(14px,1.4vw,20px); background:var(--stage-wash);
+}
+.project-workspace .tool-header[data-stage-kind] .eyebrow,.project-workspace .tool-header[data-stage-kind] h2 {color:var(--stage-ink);}
+.project-workspace .empty {border-left-color:#48755d; background:#e5ecdc;}
+.project-workspace .stage-tool-body[data-tool="papers"] .empty {border-left-color:#82629b; background:#f1eaf4;}
+
+@media(max-width:850px) {
+  .library-masthead {grid-template-columns:minmax(0,1fr) auto; gap:12px 15px;}
+  .library-distribution {grid-column:1/-1;grid-row:2;}
+  .library-masthead>button {grid-column:2;grid-row:1;}
+  .library-list .library-entry {padding-block:12px;}
+}
+@media(max-width:760px) {
+  .project-folio {padding:17px;gap:14px;}
+  .project-folio .project-dates {padding:12px 0 0;border:0;border-top:1px solid #5c836c;row-gap:7px;}
+  .project-folio .folio-dial {width:37px;}
+  .project-workspace .tool-header[data-stage-kind] {padding:13px;}
+  .library-first {grid-template-columns:minmax(0,1fr);gap:8px; padding:16px 20px 24px;}
+  .library-manuscript {transform:scale(.8);margin-block:-17px;}
+  .library-first h1 {font-size:36px;margin:0 0 8px;}
+  .library-first .library-welcome p {margin-inline:auto;}
+  .library-controls {gap:8px; padding:10px; margin-top:10px;}
+  .library-masthead .library-tallies {margin-top:6px;}
+}
+@media(max-width:355px) {
+  .library-welcome .library-restore {margin:7px 0 0;}
+}

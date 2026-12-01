@@ -1,0 +1,49 @@
+.terrain-figure { margin:0; color:#f3f4d9; }
+.terrain-caption { display:flex; align-items:baseline; gap:12px; }
+.terrain-total { font:600 13px/1.2 var(--sans); white-space:nowrap; }
+.terrain-total b { font:500 30px/1 var(--display); font-variant-numeric:tabular-nums; }
+.terrain-done { font:500 12px/1.4 var(--sans); color:#f7dc9e; white-space:nowrap; }
+.terrain-done::before {
+  content:''; display:inline-block; width:7px; height:7px; margin-right:5px;
+  background:#edbc6c; border-radius:2px;
+}
+.terrain-map { position:relative; min-width:0; min-height:0; }
+.terrain-map canvas { position:absolute; inset:0; width:100%; height:100%; }
+.terrain-key { display:grid; gap:2px; font:600 12px/1.4 var(--sans); color:#e2ece0; }
+.terrain-key small { font:400 12px/1.35 var(--sans); color:#c8ddcb; }
+.desk-focus .focus-main { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+.desk-focus .focus-content { width:auto; }
+.desk-focus .terrain-figure {
+  position:static; pointer-events:auto; width:auto; max-width:none; height:auto; align-self:stretch;
+  display:grid; grid-template-rows:auto minmax(125px,1fr) auto; padding:18px 54px 13px 5px;
+}
+.desk-focus .terrain-caption,.desk-focus .terrain-key { justify-content:center; text-align:center; }
+.desk-focus .terrain-map { min-height:125px; }
+.volume .folio-art {
+  display:grid; grid-template-rows:minmax(0,1fr) auto; right:4%; bottom:6%;
+  width:49%; height:48%; z-index:1;
+}
+.folio-art .terrain-map { grid-row:1; }
+.folio-art .terrain-caption { grid-row:2; justify-content:center; }
+.folio-art .terrain-total { color:#e5efda; font-size:12px; }
+.folio-art .terrain-total b { font:650 15px/1.2 var(--sans); }
+.folio-art .terrain-done,.folio-art .terrain-key {
+  position:absolute; width:1px; height:1px; padding:0; overflow:hidden;
+  clip-path:inset(50%); white-space:nowrap;
+}
+@media(max-width:760px) {
+  .desk-focus .focus-main { display:flex; flex-direction:column; align-items:stretch; }
+  .desk-focus .focus-content { padding-bottom:12px; }
+  .desk-focus .terrain-figure {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(112px,1fr);
+    grid-template-rows:auto auto; gap:5px 8px; align-items:center; min-height:105px; padding:8px 18px 12px;
+    margin:0 15px 8px; border-radius:9px; background:#113d338c;
+  }
+  .desk-focus .terrain-caption { align-self:end; justify-content:start; flex-wrap:wrap; gap:2px 7px; }
+  .desk-focus .terrain-map { grid-column:2; grid-row:1/3; min-height:82px; align-self:stretch; }
+  .desk-focus .terrain-key { align-self:start; justify-content:start; text-align:left; }
+  .desk-focus .terrain-key small { font-size:11px; }
+  .desk-focus .motion-toggle { bottom:auto; top:10px; right:10px; }
+  .desk-focus .focus-content { padding-right:50px; }
+  .volume .folio-art { width:42%; bottom:8%; height:44%; }
+}

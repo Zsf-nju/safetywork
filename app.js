@@ -1,9 +1,9 @@
 import { html, literal, t, locale, isChinese, setLanguage, translateShell } from './i18n.js';
 import { openDB, read, write } from './db.js';
-import { createPaperLibrary } from './library-view.js';
+import { createPaperLibrary } from './library-view.js?v=5';
 import { validateSchema } from './schema.js';
 import { initQuickSearch } from './quick-search.js';
-import { bindDeskMotion } from './desk-motion.js';
+import { bindDeskMotion, measureTasks } from './desk-motion.js?v=5';
 
 const $ = (s, root = document) => root.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,6 +76,29 @@ function render() {
 }
 const deskText = (en, zh) => isChinese() ? zh : en;
 
+function terrainFigure(compact = false) {
+  const {total, done, stages, checks, compressed} = measureTasks(state.projects);
+  const count = number => number.toLocaleString(locale());
+  const title = deskText('Task terrain','任务地形');
+  const units = compressed
+    ? deskText('24 full peaks · extra tasks raise the summits', '24 座满峰 · 新增任务均摊至峰顶')
+    : deskText('1 task per layer · 12 layers per peak', '1 项任务一层 · 12 层成峰');
+  const sources = deskText(
+    `Unarchived projects: ${count(stages)} milestones + ${count(checks)} checklist items`,
+    `未归档项目：${count(stages)} 个阶段 + ${count(checks)} 个清单项`
+  );
+  const countLabel = deskText(total === 1 ? 'task' : 'tasks','项任务');
+  return `<figure class="${compact ? 'folio-art' : 'specimen'} terrain-figure" data-terrain
+      data-total="${total}" data-done="${done}" aria-label="${title}" title="${sources}">
+    <figcaption class="terrain-caption">
+      <span class="terrain-total"><b>${count(total)}</b> ${countLabel}</span>
+      <span class="terrain-done">${deskText('Done','已完成')} ${count(done)}</span>
+    </figcaption>
+    <div class="terrain-map"><canvas aria-hidden="true"></canvas></div>
+    <div class="terrain-key"><span>${units}</span><small>${sources}</small></div>
+  </figure>`;
+}
+
 function motionToggle() {
   return html`<button type="button" class="motion-toggle" data-motion-toggle
     data-pause="${deskText('Pause animation','暂停动画')}" data-play="${deskText('Play animation','播放动画')}">
@@ -104,16 +127,58 @@ function resumeTarget() {
   return { project, url: linkProject(project, milestone), label: milestone ? stageLabel(milestone) : t('Open project ↗') };
 }
 
+function homeDestinations(clock, project) {
+  const active = state.projects.filter(item => !item.archived);
+  const start = localDate(clock);
+  const weekEnd = new Date(clock);
+  weekEnd.setDate(weekEnd.getDate() + 6);
+  const end = localDate(weekEnd);
+  const deadlines = events().filter(item => !item.done && item.due >= start);
+  const next = deadlines.reduce((first, item) => !first || item.due < first.due ? item : first, null);
+  const dueCount = deadlines.filter(item => item.due <= end).length;
+  const calendarDate = next ? new Date(next.due + 'T12:00:00') : clock;
+  const reading = state.papers.find(paper => paper.status === 'Reading');
+  const paper = reading || state.papers[0];
+  const monthDay = calendarDate.toLocaleDateString(locale(), {month:'short', day:'numeric'});
+  const tiles = [
+    {
+      page:'studio', title:t('Design studio'), count:active.length,
+      metric:deskText(active.length === 1 ? 'active project' : 'active projects','进行中项目'),
+      caption:project ? deskText('Current project','当前项目') : deskText('Get started','开始研究'),
+      detail:project?.title || deskText('Plan your first milestone','规划第一个研究阶段'),
+      art:'<i class="folder-back"></i><i class="folder-pages"></i><i class="folder-front"></i>'
+    },
+    {
+      page:'calendar', title:t('Calendar'), count:dueCount,
+      metric:deskText('due in 7 days','未来七天截止'),
+      caption:next ? monthDay : deskText('Schedule','日程'),
+      detail:next ? eventLabel(next) : deskText('No upcoming deadlines','暂无待截止事项'),
+      art:html`<i class="calendar-leaf"><b>${calendarDate.toLocaleDateString(locale(), {month:'short'})}</b><em>${calendarDate.getDate()}</em></i>`
+    },
+    {
+      page:'library', title:t('Paper library'), count:state.papers.length,
+      metric:deskText(state.papers.length === 1 ? 'paper collected' : 'papers collected','已收录论文'),
+      caption:reading ? deskText('Reading','在读') : paper ? deskText('Paper','馆藏') : deskText('Collection','文献收藏'),
+      detail:paper?.title || deskText('Collect PDFs and reading notes','收录 PDF 和阅读笔记'),
+      art:'<i class="book-spine"></i><i class="book-spine"></i><i class="book-spine"></i><i class="book-shelf"></i>'
+    }
+  ];
+  return html`<nav class="desk-destinations instrument-tiles" aria-label="${deskText('Workspace tools','工作区工具')}">
+    ${tiles.map(tile => html`<a href="#${tile.page}" class="desk-destination instrument-tile tile-${tile.page}">
+      <div class="tile-heading"><strong>${tile.title}</strong><span class="tile-arrow" aria-hidden="true">↗</span></div>
+      <div class="tile-body">
+        <span class="tile-metric"><b>${tile.count.toLocaleString(locale())}</b><span>${tile.metric}</span></span>
+        <span class="tile-object" aria-hidden="true">${tile.art}</span>
+      </div>
+      <div class="tile-footer"><b>${esc(tile.caption)}</b><span title="${esc(tile.detail)}">${esc(tile.detail)}</span></div>
+    </a>`).join('')}
+  </nav>`;
+}
+
 function home() {
   const target = resumeTarget();
   const project = target?.project;
-  const active = state.projects.filter(item => !item.archived).length;
   const clock = new Date();
-  const destinations = [
-    ['studio', 'folder', t('Design studio'), active ? deskText(active+' active projects', '进行中项目 '+active+' 个') : deskText('Plan a project and its milestones', '规划项目和里程碑')],
-    ['calendar', 'calendar', t('Calendar'), deskText('Project and milestone deadlines', '查看项目与阶段的截止日期')],
-    ['library', 'books', t('Paper library'), state.papers.length ? deskText(state.papers.length+' collected papers', '已收录 '+state.papers.length+' 篇论文') : deskText('PDFs and reading notes', '整理论文和阅读笔记')]
-  ];
   const coverTitle = project?.title || deskText('Mapping reliable agent behavior', '智能体可靠性研究');
   const coverLabel = project ? deskText('Continue working', '继续上次的工作') : deskText('Example notebook', '示例研究笔记');
   const open = target
@@ -132,7 +197,7 @@ function home() {
       <div class="folio-sheets" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="folio-tabs" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="notebook-cover">
-        <div class="folio-art" aria-hidden="true"><canvas></canvas></div>
+        ${terrainFigure(true)}
         <div class="cover-content">
           <span class="cover-kicker">${coverLabel}</span>
           <h2>${esc(coverTitle)}</h2>
@@ -144,14 +209,12 @@ function home() {
       ${motionToggle()}
     </aside>
   </section>
-  <nav class="desk-destinations" aria-label="${deskText('Workspace tools','工作区工具')}">
-    ${destinations.map(([hash, icon, title, detail]) => html`<a href="#${hash}" class="desk-destination">
-      <span class="desk-icon icon-${icon}" aria-hidden="true"><i></i></span>
-      <span><strong>${title}</strong><small>${detail}</small></span>
-      <span class="destination-arrow" aria-hidden="true">↗</span>
-    </a>`).join('')}
-  </nav>
-  <div class="desk-backup"><span>${deskText('Projects and PDFs are saved in this browser. Move them to another device with a backup.', '项目和 PDF 保存在当前浏览器。换设备时，可通过备份迁移。')}</span>${btn('settings','Data & backup ↗','','desk-text-link')}</div>`;
+  ${homeDestinations(clock, project)}
+  <div class="desk-backup home-storage">
+    <span class="storage-device" aria-hidden="true"></span>
+    <span>${deskText('Saved in this browser. Use a backup to move between devices.', '已保存至此浏览器。换设备时，可通过备份迁移。')}</span>
+    ${btn('settings','Data & backup ↗','','desk-text-link')}
+  </div>`;
 }
 
 function stats() {
@@ -200,7 +263,7 @@ function studio() {
         <p>${focus ? esc(focus.label) : deskText('Choose a question and plan the milestones for your first project.', '从一个研究问题开始，为文献、实验和写作设下里程碑。')}</p>
         ${focus ? html`<a class="focus-open" href="${focus.url}">${deskText('Continue working','继续研究')} <span aria-hidden="true">→</span></a>` : btn('new-project', '＋ New project', '', 'focus-open')}
       </div>
-      <div class="specimen" aria-hidden="true"><canvas></canvas></div>
+      ${terrainFigure()}
       ${motionToggle()}
     </div>
     ${focus ? html`<div class="focus-stats"><span>Research overview</span>${stats()}</div>` : ''}
@@ -305,11 +368,18 @@ function project() {
   const p = current;
   const completion = progress(p);
   const completedStages = p.stages.filter(item => item.status === 'done').length;
+  const stageCounts = {'planned': 0, 'in progress': 0, 'done': 0, 'blocked': 0};
+  for (const milestone of p.stages) stageCounts[milestone.status] += 1;
+  const presentStates = Object.entries(stageCounts).filter(([, count]) => count > 0);
+  const mix = presentStates.map(([status, count]) =>
+    html`<i data-state="${status}" style="flex-grow:${count}"></i>`).join('');
+  const key = presentStates.map(([status, count]) =>
+    html`<span data-state="${status}">${t(status)} <b>${count}</b></span>`).join('');
   const updateCount = state.updates.filter(update => update.projectId === p.id).length;
   const roadmap = p.stages.map((item, index) => {
     const active = tab === 'stage' && item.id === stage?.id;
     const ordinal = item.status === 'done' ? '✓' : String(index + 1).padStart(2, '0');
-    return html`<a class="stage-link ${active ? 'active' : ''}" data-state="${esc(item.status)}"
+    return html`<a class="stage-link ${active ? 'active' : ''}" data-state="${esc(item.status)}" data-stage-kind="${esc(item.type)}"
         aria-current="${active ? 'step' : 'false'}" href="${linkProject(p,item)}">
       <div class="row"><span class="stage-num" aria-hidden="true">${ordinal}</span>${esc(stageLabel(item))}</div>
       <small>${item.due ? date(item.due) : t('Set a sub-deadline')} · ${t(item.status)}</small>
@@ -332,6 +402,7 @@ function project() {
           <div><strong>${isChinese() ? '项目进度' : 'Project progress'}</strong>
           <span>${stageSummary}<span class="qs-sr-only"> · ${completion}%</span></span></div>
         </div>
+        ${p.stages.length ? html`<div class="folio-distribution"><div class="folio-status-meter" aria-hidden="true">${mix}</div><div class="folio-status-labels">${key}</div></div>` : ''}
         <div class="folio-date"><span class="small-label">START DATE</span><strong>${date(p.start)}</strong></div>
         <div class="folio-date"><span class="small-label">EXPECTED DEADLINE</span><strong>${date(p.due)}</strong></div>
       </aside>
@@ -351,7 +422,7 @@ function stageTool() {
   const statusOptions = ['planned','in progress','done','blocked'].map(value =>
     html`<option value="${value}" ${s.status===value ? 'selected' : ''}>${t(value)}</option>`
   ).join('');
-  return html`<div class="tool-header stage-tool-header">
+  return html`<div class="tool-header stage-tool-header" data-stage-kind="${esc(s.type)}">
     <div class="stage-name"><div class="eyebrow">${t(toolsLabel[s.type])}</div>
       <h2>${esc(stageLabel(s))}</h2><p>${esc(s.goal || t(descriptions[s.type]))}</p>
     </div>
@@ -390,7 +461,7 @@ function calendar() {
   const cell = (_, index) => {
     const day = new Date(year, month, 1 - offset + index);
     const key = localDate(day), items = byDate.get(key) || [], first = items[0];
-    return html`<div class="day ${day.getMonth() !== month ? 'outside' : ''} ${key === thisDay ? 'today' : ''}">
+    return html`<div data-load="${Math.min(items.length,3)}" class="day ${day.getMonth() !== month ? 'outside' : ''} ${key === thisDay ? 'today' : ''}">
       <button class="day-number" data-action="day-details" data-id="${key}" aria-label="${date(key)}" ${key === thisDay ? 'aria-current="date"' : ''}>${day.getDate()}</button>
       ${first ? html`<a class="event ${first.done ? 'completed' : first.due < thisDay ? 'overdue' : ''}" href="${linkProject(first.project, first.stage)}" title="${esc(first.project.title)} · ${esc(eventLabel(first))}">${first.done ? '✓ ' : ''}${esc(eventLabel(first))}</a>` : ''}
       ${items.length > 1 ? html`<button class="more-events" data-action="day-details" data-id="${key}">+${items.length - 1} ${t('More deadlines')}</button>` : ''}
@@ -403,6 +474,32 @@ function calendar() {
       <div><h3>${esc(eventLabel(event))}</h3><p>${esc(event.project.title)}</p>
       ${event.done ? tag('Completed','green') : event.due < thisDay ? tag('PAST DEADLINE','orange') : ''}</div></a>`;
   };
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const loads = Array.from({length:daysInMonth}, (_, i) =>
+    byDate.get(monthKey + '-' + String(i+1).padStart(2,'0'))?.length || 0);
+  const busiest = Math.max(1, ...loads);
+  const spread = loads.filter(Boolean).length;
+  const summary = deskText(
+    currentMonth.length + (currentMonth.length === 1 ? ' deadline' : ' deadlines') +
+      ' across ' + spread + (spread === 1 ? ' day' : ' days'),
+    currentMonth.length + ' 项截止，分布在 ' + spread + ' 天'
+  );
+  const profile = html`<div class="agenda-profile">
+    <span>${summary}</span>
+    <div class="month-profile" aria-hidden="true">${loads.map((count,i) =>
+      html`<i data-mark="${count ? 'on' : 'off'}" style="--height:${count/busiest}" title="${i+1} · ${count}"></i>`).join('')}</div>
+    <div class="profile-scale" aria-hidden="true"><span>1</span><span>${daysInMonth}</span></div>
+  </div>`;
+  function emptyAgenda() {
+    const months = [...new Set(scheduled.map(event => event.due.slice(0,7)))].sort();
+    const target = months.find(value => value > monthKey) || months.at(-1);
+    const targetName = target && new Date(target+'-01T12:00:00').toLocaleDateString(locale(), {month:'long',year:'numeric'});
+    let action = target
+      ? btn('scheduled-month',deskText('View '+targetName,'查看'+targetName)+' →',target)
+      : html`<a href="#studio">${t('Design studio')} →</a>`;
+    if (!state.projects.length) action = btn('new-project','＋ New project');
+    return html`<div class="agenda-empty"><p>No deadlines this month.</p>${action}</div>`;
+  }
   return html`<div class="head-row calendar-heading"><div class="calendar-name"><span class="date-stamp" aria-hidden="true"><b>${calendarMonth.toLocaleDateString(locale(),{month:'short'})}</b><i>${String(month+1).padStart(2,'0')}</i></span><h1>Research calendar</h1></div>${btn('export-ics','Export calendar .ics ↗')}</div>
     <div class="calendar-layout" data-view="${calendarView}"><section class="month-panel">
     <div class="toolbar"><div class="row">
@@ -417,8 +514,8 @@ function calendar() {
     </div></div></div>
     <div class="calendar-grid" style="--weeks:${weeks}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => html`<div class="weekday">${t(d)}</div>`).join('')}
     ${Array.from({length:weeks * 7}, cell).join('')}</div></section>
-    <aside class="calendar-agenda"><div class="panel-title"><h2>Month agenda</h2><span>${currentMonth.length}</span></div><div class="agenda">
-      ${currentMonth.map(agendaItem).join('') || html`<p class="agenda-empty">No deadlines this month.</p>`}
+    <aside class="calendar-agenda"><div class="panel-title"><h2>Month agenda</h2></div>${currentMonth.length ? profile : ''}<div class="agenda">
+      ${currentMonth.map(agendaItem).join('') || emptyAgenda()}
     </div></aside></div>`;
 }
 function jumpToMonth() {
@@ -483,6 +580,11 @@ const actions={
     document.querySelector('.calendar-switch [aria-pressed="true"]')?.focus({preventScroll:true});
   },
   'month-jump': jumpToMonth,
+  'scheduled-month': key => {
+    calendarMonth = new Date(key+'-01T12:00:00');
+    render();
+    document.querySelector('.month-jump')?.focus({preventScroll:true});
+  },
   'close-modal':()=>$('#modal').close(), 'settings':settings,'new-project':()=>projectDialog(),'edit-project':()=>projectDialog(true),'new-stage':()=>stageDialog(),'edit-stage':()=>stageDialog(true),
   'demo':demo,'new-paper':()=>paperDialog(),'library-paper':()=>paperDialog(null,true),'edit-paper':id=>paperDialog(id),
   'archive':async()=>{current.archived=!current.archived;log(current.id,current.archived?'Project archived':'Project unarchived');await save();render();},
