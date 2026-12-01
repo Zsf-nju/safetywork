@@ -6,6 +6,8 @@ export const locale = () => language === 'zh-CN' ? 'zh-CN' : 'en-US';
 export const isChinese = () => language === 'zh-CN';
 export function setLanguage(value) { language=value==='zh-CN'?'zh-CN':'en';try{localStorage.setItem('safetywork-language',language);}catch{}document.documentElement.lang=language; }
 const zh = {
+  'Calendar view':'日历视图','Month grid':'月历','List':'清单',
+  'Jump to month':'跳转到月份','Month agenda':'本月日程','No deadlines this month.':'本月没有截止事项。','Choose a valid month.':'请选择有效月份。','Go to month':'跳转','Month':'月份',
   'No algorithm versions':'暂无算法版本','No milestones yet':'暂无里程碑','Workspace unavailable':'无法打开工作区','Research workspace':'研究工作区',
   'Project journal':'项目日志',
   'RESEARCH / OVERVIEW':'研究 / 概览',

@@ -7,17 +7,39 @@
   <meta name="theme-color" content="#f6f5f0">
   <title>safetywork — Research workspace</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=3">
-  <link rel="stylesheet" href="./typography.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./typography.css?v=4">
+  <link rel="stylesheet" href="./workspace.css?v=4">
+  <link rel="stylesheet" href="./quick-search.css?v=4">
+  <link rel="stylesheet" href="./desk.css?v=4">
+  <link rel="stylesheet" href="./library.css?v=4">
+  <link rel="stylesheet" href="./project-design.css?v=4">
+  <link rel="stylesheet" href="./visual.css?v=4">
 </head>
 <body>
   <a href="#content" class="skip" data-i18n="Skip to content">Skip to content</a>
-  <header class="bar"><a class="brand" href="#home"><span class="brand-icon">s<span>↗</span></span>safetywork<span class="beta">BETA / 02</span></a><nav aria-label="Main navigation"><a href="#home" data-i18n="Home">Home</a><a href="#studio" data-i18n="Design studio">Design studio</a><a href="#calendar" data-i18n="Calendar">Calendar</a><a href="#library" data-i18n="Paper library">Paper library</a></nav><div class="header-tools"><div class="language-switch" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh-CN" aria-pressed="false">简中</button></div><button class="quiet" data-action="settings" data-i18n="Data & backup ↗">Data & backup ↗</button></div></header>
+  <header class="bar">
+    <a class="brand" href="#home" aria-label="safetywork"><span class="brand-icon" aria-hidden="true">s<span>↗</span></span>safetywork</a>
+    <nav aria-label="Main navigation" data-i18n-aria="Main navigation">
+      <a href="#home" data-i18n="Home">Home</a>
+      <a href="#studio" data-i18n="Design studio">Design studio</a>
+      <a href="#calendar" data-i18n="Calendar">Calendar</a>
+      <a href="#library" data-i18n="Paper library">Paper library</a>
+    </nav>
+    <div class="header-tools">
+      <button id="workspace-search-trigger" type="button" aria-haspopup="dialog" aria-label="Search workspace"></button>
+      <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="Language">
+        <button type="button" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh-CN" aria-label="简体中文" aria-pressed="false">简中</button>
+      </div>
+      <button class="quiet" data-action="settings" data-i18n="Data & backup ↗">Data &amp; backup ↗</button>
+    </div>
+  </header>
   <main id="content" tabindex="-1"><p class="loading">Opening your workspace…</p></main>
   <footer class="site-footer"><span>safetywork / <span class="muted" data-i18n="Research workspace">Research workspace</span></span><span id="storage-status" data-i18n="Local workspace · saved on this browser">Local workspace · saved on this browser</span><button class="text-btn" data-action="settings" data-i18n="Storage & help">Storage & help</button></footer>
-  <dialog id="modal"><div id="modal-content"></div></dialog>
+  <dialog id="modal" aria-labelledby="modal-heading"><div id="modal-content"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <input type="file" id="backup-input" accept="application/json,.json" hidden>
-  <script type="module" src="./app.js?v=3"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>

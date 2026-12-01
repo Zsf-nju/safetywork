@@ -4,13 +4,15 @@ A personal AI safety research workspace, from the first question to the final dr
 
 Live site: https://zsf-nju.github.io/safetywork/
 
-## Beta 02 — languages and research overview
+## Research workspace
 
 Use **EN / 简中** in the top bar to switch between English and Simplified Chinese. The selection persists in the current browser. Interface strings and dates are localized; project names, reading reflections, pseudocode, and experiment cells retain their original content. Existing workspace databases and backup formats remain compatible.
 
-The Design studio now combines a deep-green research overview with split-number counters, a deadline queue, detailed project dossiers, segmented stage progress, a workflow index, and recent activity. The visual structure takes cues from the reference site's editorial panels and research indexes.
+Home opens the last project and milestone visited in this browser. The studio shows the current project, deadlines, stage progress and recent work. Use the pause button on the animated notebook or studio cover to pause both. The reduced-motion system preference selects a still cover automatically.
 
-The monthly calendar uses only the required 4–6 week rows and a viewport-sized grid. Crowded days show a summary and a button opening all deadlines in a dialog, so additional events never stretch the month. Upcoming deadlines appear in a separately scrolling side panel on desktop. Six-row months are checked at 1440×900, 1366×768, 1280×720, and 390×844.
+The monthly calendar uses 4–6 week rows and shows the selected month's deadlines beside the grid. Choose the month heading to jump to another month. On a phone, switch between the grid and list or tap a crowded day to see every deadline.
+
+Search across projects, milestones and paper notes from the header, with Ctrl/⌘ + K, or with / outside a text field. In the paper library, filter by project and reading status, sort by year, title or date added, and open the original PDF alongside its reading notes.
 
 Run the additional language and layout acceptance suite with `python tests/test_locale_layout.py`. It verifies language persistence, Chinese forms and reading filters, canonical stored status values, unchanged user content, day-overflow dialogs, mobile layouts, and whole-month visibility.
 

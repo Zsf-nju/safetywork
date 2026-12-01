@@ -1,0 +1,256 @@
+/* The project summary and the active stage share one open reading surface. */
+[data-page="project"] .breadcrumbs {
+  align-items: baseline;
+  margin-bottom: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+[data-page="project"] .breadcrumbs a {color: var(--green); flex: none}
+[data-page="project"] .breadcrumbs span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.project-folio {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(265px,.43fr);
+  align-items: center;
+  gap: clamp(20px,4vw,74px);
+  padding: 18px clamp(16px,2vw,32px) 20px 0;
+  border-top: 1px solid #bdc7b6;
+  border-bottom: 1px solid #bdc7b6;
+  background:
+    linear-gradient(105deg, var(--paper) 53%, transparent 85%),
+    repeating-linear-gradient(123deg, transparent 0 17px, #7487650c 17px 18px),
+    linear-gradient(110deg, var(--paper) 47%, #e3e8d8);
+}
+.project-subject {flex-wrap: wrap; gap: 10px}
+.project-subject-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px/1.4 var(--sans);
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+.project-subject-name::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 9px;
+  border-radius: 1px 2px 1px 1px;
+  background: #ba9459;
+  box-shadow: -2px -2px 0 -1px #d5b779;
+}
+.project-folio h1 {
+  margin: 10px 0;
+  font: 500 clamp(34px,3.35vw,52px)/1.12 var(--display);
+  letter-spacing: -.035em;
+}
+:lang(zh-CN) .project-folio h1 {
+  font: 600 clamp(30px,3.25vw,48px)/1.26 var(--display-zh);
+  letter-spacing: .005em;
+}
+.project-folio p {margin: 0 0 14px; max-width: 66ch; line-height: 1.65}
+.project-folio .actions {margin-top: 14px; gap: 7px}
+.project-folio .actions button {padding: 5px 10px; font-size: 13px; background: transparent}
+.project-folio .actions button:hover {background: #e4e9dc}
+.project-folio .project-dates {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 17px;
+  min-width: 0;
+  padding: 6px 0 6px clamp(16px,1.8vw,30px);
+  background: transparent;
+  border: 0;
+  border-left: 1px solid #b6c2ad;
+  border-radius: 0;
+}
+.folio-progress {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.folio-progress strong {font: 600 16px/1.4 var(--sans); margin: 0 0 4px}
+.folio-progress > div > span {font-size: 13px; color: #536451}
+.folio-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  width: 68px;
+  aspect-ratio: 1;
+  flex: none;
+  align-self: flex-start;
+  border-radius: 50%;
+  background: conic-gradient(from -90deg,var(--green) var(--completion),#cbd5bf 0);
+}
+.folio-dial::before {content: ''; position: absolute; inset: 5px; border-radius: 50%; z-index: -1; background: #eff1e5}
+.folio-dial b {color: var(--green); font: 500 25px/1 var(--display); font-variant-numeric: lining-nums tabular-nums}
+.folio-dial small {font: 600 11px var(--sans); margin-left: 1px}
+.folio-date .small-label {font-size: 11px; letter-spacing: .05em; color: #52644e; margin: 0 0 4px}
+.folio-date strong {margin: 0; font-size: 14px; line-height: 1.4}
+
+.project-workspace {
+  grid-template-columns: clamp(198px,17vw,245px) minmax(0,1fr);
+  gap: clamp(26px,3.3vw,54px);
+  align-items: start;
+  margin-top: 28px;
+}
+.project-workspace .roadmap-caption {margin-bottom: 10px}
+.project-workspace .stage-nav {gap: 0}
+.project-workspace .stage-link {
+  position: relative;
+  isolation: isolate;
+  padding: 8px 8px 8px 0;
+  border: 0;
+  border-radius: 0;
+  line-height: 1.45;
+  background: transparent;
+}
+.project-workspace .stage-link:not(.stage-journal)::before {
+  position: absolute;
+  content: '';
+  left: 13px;
+  top: 11px;
+  bottom: -9px;
+  width: 1px;
+  background: #c4cebb;
+  z-index: -1;
+}
+.project-workspace .stage-link:has(+.stage-journal)::before {bottom: 50%}
+.project-workspace .stage-link .row {align-items: center; gap: 12px; font-size: 14px; font-weight: 500; color: #445443}
+.project-workspace .stage-link.active {box-shadow: none}
+.project-workspace .stage-link.active .row {font-weight: 700; color: var(--green)}
+.project-workspace .stage-link small {font-size: 12px; margin: 2px 0 0 39px; line-height: 1.4}
+.project-workspace .stage-num {
+  display: inline-grid;
+  place-items: center;
+  color: #52624e;
+  width: 27px;
+  height: 27px;
+  opacity: 1;
+  border: 1px solid #bac8af;
+  border-radius: 50%;
+  background: var(--paper);
+  font: 600 11px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.project-workspace .stage-link[data-state="done"] .stage-num {background: #dce9d3; color: #285d40}
+.project-workspace .stage-link[data-state="blocked"] .stage-num {border-color: #b6805d; color: #8b482c}
+.project-workspace .stage-link.active .stage-num {background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 0 0 3px #dce7d3}
+.project-workspace .stage-link:hover .row {color: var(--green); text-decoration: underline; text-underline-offset: 3px}
+.project-workspace .stage-journal {border-top: 1px solid var(--line); margin-top: 8px; padding-top: 11px}
+.project-workspace .roadmap-add {margin-top: 11px; width: 100%}
+.project-workspace .tool-panel {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  align-self: start;
+}
+.project-workspace .tool-header {
+  border-bottom: 1px solid #c7cfbf;
+  margin-bottom: 16px;
+  padding: 0 0 14px;
+}
+.stage-tool-header {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 10px 14px;
+}
+.stage-tool-header .eyebrow,.project-workspace .tool-header .eyebrow {
+  color: #705c32;
+  letter-spacing: .075em;
+}
+.stage-tool-header h2,.project-workspace .tool-header h2 {
+  font: 500 clamp(27px,2.7vw,39px)/1.15 var(--display);
+  letter-spacing: -.025em;
+  margin: 5px 0 6px;
+}
+:lang(zh-CN) .project-workspace .tool-header h2 {font: 600 clamp(25px,2.4vw,34px)/1.3 var(--display-zh); letter-spacing: 0}
+.project-workspace .tool-header p {line-height: 1.6; margin: 0; max-width: 68ch; overflow-wrap: anywhere}
+.stage-tool-header .actions {align-self: start; justify-content: end}
+.stage-tool-header .actions button {font-size: 13px; padding: 6px 10px}
+.stage-tool-header .stage-meta {grid-column: 1/-1; align-items: center; gap: 8px 18px; margin: 0; font-size: 13px}
+.stage-schedule {display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px}
+.stage-schedule::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-top: 3px solid currentColor;
+  border-radius: 2px;
+  margin-right: 2px;
+}
+.stage-status-label {display: inline-flex; align-items: center; gap: 6px}
+.stage-status-label select {height: 32px; padding: 3px 10px; border-color: #c0ccba; background: #eaf0e3; font: 600 13px/1.4 var(--sans)}
+.stage-status-label[data-state="blocked"] select {color: #8d4938; background: #f4e7dd; border-color: #d7bea8}
+.stage-status-label[data-state="done"] select {color: #1e5e39; background: #dae9d5}
+.stage-tool-body > .toolbar:first-child {margin-top: 0}
+.stage-tool-body .toolbar {margin-bottom: 14px}
+.stage-tool-body .table-scroll,.stage-tool-body .board-scroll {background-color: var(--card)}
+.stage-tool-body .table-scroll {border-top: 2px solid #8a9c76}
+.stage-tool-body .writing-card {border: 0; border-left: 3px solid #a2b481; padding: 16px 20px; border-radius: 0; background: #e9edde}
+.stage-tool-body .writing-card h3 {margin-bottom: 6px}
+.project-workspace .empty {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  padding: 19px 22px;
+  border: 0;
+  border-left: 3px solid #b1be9e;
+  border-radius: 0 5px 5px 0;
+  background: linear-gradient(105deg,#e8ecdf,#f0f1e8 85%);
+  text-align: left;
+}
+.project-workspace .empty-icon {display: none}
+.project-workspace .empty h3 {margin: 0 0 6px; font-size: 19px}
+.project-workspace .empty p {margin: 0; max-width: 68ch; line-height: 1.6}
+.project-workspace .empty button,.project-workspace .empty .btn {margin-top: 12px}
+
+@media(prefers-reduced-motion:no-preference){
+  .project-workspace .stage-num {transition: box-shadow .18s ease, background-color .18s ease}
+  .project-workspace .stage-link:hover .stage-num {box-shadow: 0 0 0 3px #dbe6d1}
+  .project-workspace .tool-header {animation: project-stage-enter .22s ease-out both}
+  .project-workspace .stage-link.active .stage-num {animation: stage-acknowledge .36s ease-out}
+  @keyframes project-stage-enter {from {opacity:.65; transform:translateY(3px)} to {opacity:1; transform:none}}
+  @keyframes stage-acknowledge {from {box-shadow:0 0 0 0 #92b592} to {box-shadow:0 0 0 3px #dce7d3}}
+}
+@media(max-width:960px) and (min-width:761px){
+  .project-workspace {grid-template-columns:190px minmax(0,1fr); gap:24px}
+  .stage-tool-header {grid-template-columns:1fr; gap:8px}
+  .stage-tool-header .actions {grid-row:3; justify-content:start}
+}
+@media(max-width:760px){
+  [data-page="project"] .breadcrumbs {margin-bottom:12px}
+  .project-folio {grid-template-columns:minmax(0,1fr); gap:16px; padding:16px 0 0; background:transparent; border-bottom:0}
+  .project-folio h1 {font-size:clamp(30px,7.5vw,40px); margin:8px 0}
+  :lang(zh-CN) .project-folio h1 {font-size:clamp(28px,7.2vw,38px)}
+  .project-folio .actions {gap:5px; margin-top:9px}
+  .project-folio .actions button {min-height:36px}
+  .project-folio .project-dates {grid-template-columns:repeat(2,minmax(0,1fr)); padding:11px 13px; gap:6px 12px; border:0; border-left:3px solid #a5b98e; background:linear-gradient(110deg,#e3ead9,#f1f2e8)}
+  .project-folio .project-dates>div {min-width:0}
+  .project-folio .folio-progress {grid-column:1/-1; gap:10px; margin-bottom:2px}
+  .project-folio .folio-progress>div:nth-child(2) {display:flex; flex-wrap:wrap; align-items:baseline; gap:0 7px}
+  .project-folio .folio-progress strong {font-size:14px; margin:0}
+  .folio-dial {width:39px}
+  .folio-dial::before {inset:3px}
+  .folio-dial b {font-size:16px}.folio-dial small {font-size:9px}
+  .folio-date .small-label {font-size:11px; margin:0}
+  .project-folio .folio-date strong {font-size:14px; margin:0}
+  .project-workspace {grid-template-columns:minmax(0,1fr); margin-top:16px; gap:18px}
+  .project-workspace .roadmap-add {width:auto}
+  .project-workspace .tool-panel {padding:0}
+  .stage-tool-header {grid-template-columns:1fr; gap:9px}
+  .stage-tool-header .actions {grid-row:3; justify-content:start}
+  .stage-tool-header .actions button,.stage-status-label select {min-height:36px}
+  .stage-tool-header .stage-meta {gap:6px 13px}
+  .project-workspace .tool-header {padding-bottom:12px; margin-bottom:14px}
+  .project-workspace .empty {padding:16px 15px}
+  .stage-tool-body .table-scroll,.stage-tool-body .board-scroll {max-width:100%}
+}
